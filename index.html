@@ -1,0 +1,2765 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020805">
+<meta name="description" content="MASFERDBITCOINLAB — Ultimate Bitcoin Intelligence Terminal.">
+<title>MASFERDBITCOINLAB // ULTIMATE MATRIX</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #020805;
+  --bg2: #06100a;
+  --panel: rgba(4, 17, 9, .94);
+  --panel-hover: rgba(5, 25, 12, .97);
+  --green: #00ff66;
+  --green2: #00ce55;
+  --green3: #a2ffbb;
+  --muted: #71917b;
+  --line: rgba(0, 255, 102, .18);
+  --line-strong: rgba(0, 255, 102, .38);
+  --red: #ff6477;
+  --yellow: #eaff75;
+  --radius: 9px;
+  --content: 1280px;
+  --nav-height: 68px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(0, 255, 102, .075), transparent 45%),
+    var(--bg);
+  color: #d7ffe2;
+  font-family: 'Space Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--green);
+}
+
+::selection {
+  background: rgba(0, 255, 102, .25);
+  color: white;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* BACKGROUND EFFECTS */
+
+#matrix {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+  opacity: .20;
+  pointer-events: none;
+}
+
+.background-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(0,255,102,.045), transparent 30%),
+    radial-gradient(circle at 90% 75%, rgba(0,255,102,.035), transparent 30%);
+}
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: .075;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(0,255,102,.15) 4px
+  );
+}
+
+.container {
+  width: min(var(--content), calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* NAVIGATION */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: var(--nav-height);
+  background: rgba(1, 8, 4, .91);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.nav-inner {
+  width: min(var(--content), calc(100% - 48px));
+  min-height: var(--nav-height);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--green);
+  background: rgba(0,255,102,.08);
+  color: var(--green);
+  font-size: 21px;
+  box-shadow: 0 0 17px rgba(0,255,102,.12);
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+.brand-name span {
+  color: #e0ffe9;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 25px);
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 10px;
+  transition: .2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(0,255,102,.4);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--green);
+  animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: .3; }
+}
+
+.icon-button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--green);
+  font-size: 15px;
+  transition: .2s;
+}
+
+.icon-button:hover {
+  background: rgba(0,255,102,.1);
+  border-color: var(--green);
+}
+
+/* MOBILE NAVIGATION */
+
+.mobile-menu {
+  display: none;
+  width: 100%;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+  background: rgba(1,8,4,.98);
+}
+
+.mobile-menu.open {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mobile-menu a {
+  text-align: center;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 11px 5px;
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.025);
+}
+
+.mobile-menu a:hover {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+/* HERO */
+
+.hero {
+  padding: clamp(48px, 8vw, 88px) 0 35px;
+  position: relative;
+}
+
+.hero-kicker {
+  color: var(--green);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.hero-kicker::before {
+  content: "> ";
+  color: var(--green3);
+}
+
+.hero h1 {
+  margin: 23px 0 17px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(43px, 8vw, 94px);
+  line-height: .98;
+  letter-spacing: -2px;
+  color: #e4ffeb;
+  text-shadow: 0 0 30px rgba(0,255,102,.17);
+}
+
+.hero h1 span {
+  color: var(--green);
+}
+
+.cursor {
+  display: inline-block;
+  width: .11em;
+  height: .75em;
+  margin-left: 5px;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+  animation: blink .8s infinite;
+}
+
+.hero-description {
+  max-width: 650px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 2;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 23px;
+}
+
+.hero-tag {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  color: var(--green3);
+  background: rgba(0,255,102,.035);
+  font-size: 9px;
+}
+
+.hero-layout {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 20px;
+}
+
+.hero-side {
+  width: 190px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.025);
+}
+
+.hero-side-title {
+  color: var(--muted);
+  font-size: 9px;
+  margin-bottom: 11px;
+}
+
+.hero-side-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 9px;
+}
+
+.hero-side-line span:first-child {
+  color: var(--muted);
+}
+
+.hero-side-line span:last-child {
+  color: var(--green);
+}
+
+/* COMMAND BAR */
+
+.command-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  background: rgba(0, 20, 8, .8);
+  margin: 10px 0 30px;
+}
+
+.command-text {
+  color: var(--green);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.command-status {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* SECTIONS */
+
+.section {
+  padding: 21px 0;
+  scroll-margin-top: 88px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 15px;
+  margin-bottom: 16px;
+}
+
+.section-number {
+  color: var(--green);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin-bottom: 7px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: var(--green3);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 400;
+}
+
+.section-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.section-code {
+  color: var(--dim);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+/* PANELS */
+
+.panel {
+  position: relative;
+  min-width: 0;
+  padding: clamp(15px, 2vw, 22px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgba(0,0,0,.18);
+  transition: border-color .25s, background .25s, transform .25s;
+}
+
+.panel:hover {
+  border-color: var(--line-strong);
+  background: var(--panel-hover);
+}
+
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--green);
+  border-left: 2px solid var(--green);
+}
+
+.panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid var(--green);
+  border-bottom: 2px solid var(--green);
+}
+
+.panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.panel-title {
+  color: var(--green3);
+  font-size: 11px;
+}
+
+.small-label {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: .5px;
+}
+
+.tag {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  color: var(--green);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+/* MARKET GRID */
+
+.market-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(210px, .8fr);
+  gap: 14px;
+}
+
+.market-side {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.035);
+}
+
+.metric strong {
+  display: block;
+  margin: 8px 0 5px;
+  color: var(--green3);
+  font-size: clamp(15px, 1.5vw, 21px);
+  overflow-wrap: anywhere;
+}
+
+.metric small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.price-value {
+  margin: 8px 0;
+  color: var(--green);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(29px, 4vw, 47px);
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 18px rgba(0,255,102,.22);
+}
+
+.price-change {
+  color: var(--green3);
+  font-size: 10px;
+}
+
+.price-change.down {
+  color: var(--red);
+}
+
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chart-btn {
+  padding: 6px 9px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 9px;
+  transition: .2s;
+}
+
+.chart-btn:hover,
+.chart-btn.active {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(0,255,102,.08);
+}
+
+.chart-wrap {
+  height: clamp(190px, 25vw, 285px);
+  position: relative;
+  margin-top: 15px;
+}
+
+/* TWO COLUMNS */
+
+.two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* WHALE */
+
+.whale-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.whale-stat {
+  padding: 13px;
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.04);
+}
+
+.whale-stat strong {
+  display: block;
+  color: var(--green);
+  font-size: 21px;
+  margin-top: 8px;
+}
+
+.data-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.data-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0,255,102,.10);
+  font-size: 10px;
+}
+
+.data-row:last-child {
+  border-bottom: 0;
+}
+
+.data-muted {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.tx-link {
+  color: var(--green);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 9px;
+}
+
+.tx-link:hover {
+  text-shadow: 0 0 9px var(--green);
+}
+
+.empty {
+  padding: 22px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+}
+
+.note {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.9;
+}
+
+/* MINING */
+
+.pool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.pool-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.pool-head span:last-child {
+  color: var(--green);
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  background: rgba(255,255,255,.07);
+  border-radius: 20px;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #008b35, #00ff66);
+  box-shadow: 0 0 10px rgba(0,255,102,.45);
+  transition: width .8s ease;
+}
+
+/* LIGHTNING */
+
+.lightning-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.lightning-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  font-size: 26px;
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.07);
+  text-shadow: 0 0 13px var(--green);
+  flex-shrink: 0;
+}
+
+.ln-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.ln-metric {
+  min-width: 0;
+  padding: 14px 11px;
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.035);
+}
+
+.ln-metric span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.ln-metric strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--green);
+  font-size: clamp(13px, 1.6vw, 19px);
+  overflow-wrap: anywhere;
+}
+
+/* INPUTS */
+
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+input, select {
+  min-width: 0;
+  padding: 12px;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  outline: none;
+  background: #020a05;
+  font-size: 10px;
+}
+
+input:focus, select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 10px rgba(0,255,102,.1);
+}
+
+.search-row input {
+  flex: 1;
+  width: 100%;
+}
+
+.action-btn {
+  padding: 0 15px;
+  color: var(--green);
+  border: 1px solid var(--green);
+  background: rgba(0,255,102,.08);
+  font-size: 10px;
+  white-space: nowrap;
+  transition: .2s;
+}
+
+.action-btn:hover {
+  color: #001a08;
+  background: var(--green);
+  box-shadow: 0 0 15px rgba(0,255,102,.22);
+}
+
+.ln-result {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  color: var(--green3);
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.04);
+  font-size: 10px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+/* CONVERTER */
+
+.converter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 13px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+}
+
+.field select {
+  margin-top: 8px;
+}
+
+.swap {
+  width: 39px;
+  height: 39px;
+  color: var(--green);
+  border: 1px solid var(--green);
+  background: rgba(0,255,102,.07);
+  font-size: 18px;
+  transition: .2s;
+}
+
+.swap:hover {
+  background: var(--green);
+  color: #001a08;
+}
+
+.convert-result {
+  margin-top: 19px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  background: rgba(0,255,102,.045);
+}
+
+.convert-result strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--green);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(20px, 3vw, 30px);
+  overflow-wrap: anywhere;
+}
+
+/* FOOTER */
+
+footer {
+  margin-top: 40px;
+  padding: 27px 0 35px;
+  border-top: 1px solid var(--line);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.footer-brand {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.footer-note {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.9;
+}
+
+/* BOOT SCREEN */
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #010503;
+  transition: opacity .55s, visibility .55s;
+}
+
+.boot-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-box {
+  width: min(480px, 100%);
+  padding: 25px;
+  border: 1px solid var(--line-strong);
+  background: #031009;
+  box-shadow: 0 0 50px rgba(0,255,102,.08);
+}
+
+.boot-title {
+  color: var(--green);
+  font-size: 15px;
+  margin-bottom: 17px;
+}
+
+.boot-line {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 2.2;
+  min-height: 22px;
+}
+
+.boot-progress {
+  height: 4px;
+  margin-top: 18px;
+  background: rgba(0,255,102,.12);
+}
+
+.boot-progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+  transition: width .3s;
+}
+
+/* COMMAND PALETTE */
+
+.command-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(18vh, 130px) 18px 20px;
+  background: rgba(0,4,2,.83);
+  backdrop-filter: blur(8px);
+}
+
+.command-overlay.open {
+  display: flex;
+}
+
+.command-box {
+  width: min(520px, 100%);
+  border: 1px solid var(--green);
+  background: #031009;
+  box-shadow: 0 0 35px rgba(0,255,102,.13);
+}
+
+.command-input {
+  width: 100%;
+  padding: 17px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.command-options {
+  padding: 8px;
+}
+
+.command-option {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 11px;
+}
+
+.command-option:hover {
+  background: rgba(0,255,102,.08);
+  color: var(--green);
+}
+
+.command-hint {
+  padding: 10px 13px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* SECRET ROOM */
+
+.secret-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,4,1,.96);
+  backdrop-filter: blur(12px);
+}
+
+.secret-overlay.show {
+  display: flex;
+}
+
+.secret-card {
+  width: min(500px, 100%);
+  padding: clamp(22px, 5vw, 36px);
+  text-align: center;
+  border: 1px solid var(--green);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(0,255,102,.09), transparent 60%),
+    #031009;
+  box-shadow: 0 0 55px rgba(0,255,102,.13);
+  animation: secretIn .35s ease;
+}
+
+@keyframes secretIn {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.secret-symbol {
+  color: var(--green);
+  font-size: 65px;
+  text-shadow: 0 0 25px var(--green);
+}
+
+.secret-card h2 {
+  color: var(--green);
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: 400;
+}
+
+.secret-card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 2;
+}
+
+.secret-close {
+  margin-top: 15px;
+  padding: 11px 18px;
+  color: var(--green);
+  border: 1px solid var(--green);
+  background: transparent;
+}
+
+/* TOAST */
+
+.toast {
+  position: fixed;
+  z-index: 220;
+  left: 50%;
+  bottom: 20px;
+  max-width: calc(100% - 30px);
+  padding: 12px 16px;
+  color: var(--green);
+  border: 1px solid var(--green);
+  background: #031009;
+  font-size: 10px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 15px);
+  transition: .25s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* TABLET */
+
+@media (max-width: 1050px) {
+  .nav-links {
+    gap: 12px;
+  }
+
+  .nav-links a {
+    font-size: 9px;
+  }
+
+  .market-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(180px, .8fr);
+  }
+}
+
+/* SMALL TABLET */
+
+@media (max-width: 820px) {
+  .container,
+  .nav-inner {
+    width: min(100% - 34px, var(--content));
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  .mobile-menu.open {
+    display: grid;
+  }
+
+  .hero-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-side {
+    width: min(100%, 350px);
+  }
+
+  .market-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .market-side {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metric {
+    padding: 13px;
+  }
+
+  .two-column {
+    gap: 11px;
+  }
+}
+
+/* PHONE */
+
+@media (max-width: 600px) {
+  :root {
+    --nav-height: 61px;
+    --radius: 7px;
+  }
+
+  .container,
+  .nav-inner {
+    width: calc(100% - 26px);
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 19px;
+  }
+
+  .brand-name {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .system-status {
+    font-size: 8px;
+  }
+
+  .nav-actions {
+    gap: 7px;
+  }
+
+  .icon-button {
+    width: 31px;
+    height: 31px;
+  }
+
+  .hero {
+    padding: 46px 0 27px;
+  }
+
+  .hero h1 {
+    font-size: clamp(42px, 12vw, 64px);
+    letter-spacing: -1.5px;
+  }
+
+  .hero-description {
+    font-size: 10px;
+  }
+
+  .hero-tags {
+    gap: 6px;
+  }
+
+  .hero-tag {
+    font-size: 8px;
+    padding: 7px;
+  }
+
+  .command-bar {
+    padding: 11px;
+    margin-bottom: 22px;
+  }
+
+  .command-text {
+    font-size: 9px;
+  }
+
+  .command-status {
+    font-size: 8px;
+  }
+
+  .section {
+    padding: 16px 0;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
+  .section-heading p {
+    font-size: 9px;
+  }
+
+  .section-code {
+    font-size: 8px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .price-value {
+    font-size: clamp(27px, 8vw, 38px);
+  }
+
+  .chart-wrap {
+    height: 215px;
+  }
+
+  .market-side {
+    gap: 7px;
+  }
+
+  .metric {
+    padding: 10px 8px;
+  }
+
+  .metric strong {
+    font-size: 13px;
+  }
+
+  .metric small {
+    font-size: 8px;
+  }
+
+  .metric .small-label {
+    font-size: 8px;
+  }
+
+  .two-column {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ln-grid {
+    gap: 6px;
+  }
+
+  .ln-metric {
+    padding: 11px 7px;
+  }
+
+  .ln-metric span {
+    font-size: 8px;
+  }
+
+  .ln-metric strong {
+    font-size: 13px;
+  }
+
+  .search-row {
+    gap: 6px;
+  }
+
+  .search-row input {
+    padding: 11px 9px;
+    font-size: 9px;
+  }
+
+  .action-btn {
+    padding: 0 10px;
+    font-size: 9px;
+  }
+
+  .converter {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .swap {
+    justify-self: center;
+    transform: rotate(90deg);
+    width: 35px;
+    height: 35px;
+  }
+
+  .convert-result {
+    padding: 14px;
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mobile-menu.open {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* VERY SMALL PHONE */
+
+@media (max-width: 360px) {
+  .brand-name {
+    font-size: 9px;
+  }
+
+  .system-status {
+    font-size: 7px;
+  }
+
+  .hero h1 {
+    font-size: 39px;
+  }
+
+  .market-side {
+    grid-template-columns: 1fr;
+  }
+
+  .metric strong {
+    font-size: 17px;
+  }
+
+  .chart-controls {
+    gap: 3px;
+  }
+
+  .chart-btn {
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div class="background-glow"></div>
+<div class="scanlines"></div>
+
+<!-- BOOT SCREEN -->
+
+<div class="boot-screen" id="bootScreen">
+  <div class="boot-box">
+    <div class="boot-title">₿ MASFERDBITCOINLAB</div>
+    <div class="boot-line" id="bootLine">INITIALIZING SYSTEM...</div>
+    <div class="boot-progress">
+      <div class="boot-progress-fill" id="bootProgress"></div>
+    </div>
+    <div class="small-label" style="margin-top:12px">
+      SECURE TERMINAL // MATRIX ENVIRONMENT
+    </div>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar">
+  <div class="nav-inner">
+
+    <div class="brand" id="logo" title="Klik lima kali untuk membuka ruang rahasia">
+      <div class="brand-icon">₿</div>
+      <div class="brand-name">MASFERD<span>BITCOINLAB</span></div>
+    </div>
+
+    <div class="nav-links" id="desktopNav">
+      <a href="#market">MARKET</a>
+      <a href="#whale">WHALE</a>
+      <a href="#mining">MINING</a>
+      <a href="#lightning">LIGHTNING</a>
+      <a href="#converter">TOOLS</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="system-status">
+        <span class="status-dot"></span>
+        ONLINE
+      </div>
+
+      <button class="icon-button" id="commandButton" title="Quick navigation">
+        ⌕
+      </button>
+
+      <button class="icon-button" id="fullscreenButton" title="Fullscreen">
+        ⛶
+      </button>
+
+      <button class="icon-button" id="menuButton" title="Menu" aria-label="Buka menu" aria-expanded="false">
+        ☰
+      </button>
+    </div>
+
+  </div>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#market">01 / MARKET</a>
+    <a href="#whale">02 / WHALE</a>
+    <a href="#mining">03 / MINING</a>
+    <a href="#lightning">04 / LIGHTNING</a>
+    <a href="#converter">05 / CONVERTER</a>
+    <a href="#top">BACK TO TOP</a>
+  </div>
+</nav>
+
+<main class="container" id="top">
+
+  <!-- HERO -->
+
+  <header class="hero">
+
+    <div class="hero-layout">
+      <div>
+        <div class="hero-kicker">SECURE CONNECTION ESTABLISHED</div>
+
+        <h1>
+          MASFERD<br>
+          <span>BITCOINLAB</span><span class="cursor"></span>
+        </h1>
+
+        <p class="hero-description">
+          Bitcoin Intelligence Terminal. Satu pusat pemantauan untuk
+          harga Bitcoin, transaksi besar, distribusi mining pool,
+          dan perkembangan Lightning Network.
+        </p>
+
+        <div class="hero-tags">
+          <span class="hero-tag">[ BTC NETWORK ]</span>
+          <span class="hero-tag">[ LIVE DATA ]</span>
+          <span class="hero-tag">[ MATRIX MODE ]</span>
+          <span class="hero-tag" id="clock">--:--:-- WIB</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="hero-side-title">SYSTEM DIAGNOSTICS</div>
+        <div class="hero-side-line">
+          <span>CORE</span>
+          <span>ACTIVE</span>
+        </div>
+        <div class="hero-side-line">
+          <span>NETWORK</span>
+          <span id="networkStatus">CHECKING</span>
+        </div>
+        <div class="hero-side-line">
+          <span>MARKET API</span>
+          <span id="marketStatus">WAITING</span>
+        </div>
+        <div class="hero-side-line">
+          <span>MODE</span>
+          <span>MATRIX</span>
+        </div>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- COMMAND BAR -->
+
+  <div class="command-bar">
+    <div class="command-text">
+      root@masferdbitcoinlab:~# system --monitor
+    </div>
+    <div class="command-status" id="systemMessage">
+      INITIALIZING...
+    </div>
+  </div>
+
+  <!-- MARKET -->
+
+  <section class="section" id="market">
+    <div class="section-heading">
+      <div>
+        <div class="section-number">01 // MARKET INTELLIGENCE</div>
+        <h2>BITCOIN MARKET</h2>
+        <p>Harga Bitcoin dan pergerakan historis.</p>
+      </div>
+      <div class="section-code">[ BTC / USD ]</div>
+    </div>
+
+    <div class="market-grid">
+
+      <div class="panel">
+        <div class="panel-top">
+          <div>
+            <div class="small-label">CURRENT BTC PRICE</div>
+            <div class="price-value" id="btcPrice">$--</div>
+            <div class="price-change" id="btcChange">
+              CONNECTING TO MARKET...
+            </div>
+          </div>
+          <span class="tag">LIVE PRICE</span>
+        </div>
+
+        <div class="panel-top" style="margin-bottom:0">
+          <span class="small-label">PRICE HISTORY</span>
+          <div class="chart-controls">
+            <button class="chart-btn active" data-days="1">24H</button>
+            <button class="chart-btn" data-days="7">7D</button>
+            <button class="chart-btn" data-days="30">30D</button>
+            <button class="chart-btn" data-days="90">90D</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="market-side">
+
+        <div class="metric">
+          <div class="small-label">BTC / IDR</div>
+          <strong id="btcIDR">Rp --</strong>
+          <small>Estimasi harga rupiah</small>
+        </div>
+
+        <div class="metric">
+          <div class="small-label">MARKET CAP</div>
+          <strong id="marketCap">--</strong>
+          <small>Kapitalisasi pasar</small>
+        </div>
+
+        <div class="metric">
+          <div class="small-label">24H VOLUME</div>
+          <strong id="volume">--</strong>
+          <small>Volume perdagangan</small>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- WHALE + MINING -->
+
+  <section class="section">
+    <div class="two-column">
+
+      <div class="panel" id="whale">
+        <div class="section-heading">
+          <div>
+            <div class="section-number">02 // ON-CHAIN SCANNER</div>
+            <h2>WHALE WATCH</h2>
+            <p>Pemantauan output transaksi besar.</p>
+          </div>
+          <span class="tag">SCANNER</span>
+        </div>
+
+        <div class="whale-stats">
+          <div class="whale-stat">
+            <div class="small-label">LARGE TX FOUND</div>
+            <strong id="whaleCount">--</strong>
+          </div>
+          <div class="whale-stat">
+            <div class="small-label">MINIMUM VALUE</div>
+            <strong>10 BTC</strong>
+          </div>
+        </div>
+
+        <div class="small-label">DETECTED TRANSACTIONS</div>
+
+        <div class="data-list" id="whaleList">
+          <div class="empty">SCANNING NETWORK...</div>
+        </div>
+
+        <p class="note">
+          Scanner menyaring output transaksi yang terlihat di mempool.
+          Data tidak mengungkap identitas pemilik dompet atau memastikan
+          bahwa transaksi berasal dari whale.
+        </p>
+      </div>
+
+      <div class="panel" id="mining">
+        <div class="section-heading">
+          <div>
+            <div class="section-number">03 // MINING INTELLIGENCE</div>
+            <h2>MINING POOLS</h2>
+            <p>Distribusi blok berdasarkan mining pool.</p>
+          </div>
+          <span class="tag">7 DAYS</span>
+        </div>
+
+        <div class="pool-list" id="poolList">
+          <div class="empty">LOADING MINING DATA...</div>
+        </div>
+
+        <p class="note">
+          Persentase berdasarkan distribusi blok pada periode pengamatan,
+          bukan kepemilikan jaringan secara permanen.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LIGHTNING -->
+
+  <section class="section" id="lightning">
+    <div class="section-heading">
+      <div>
+        <div class="section-number">04 // SECOND LAYER NETWORK</div>
+        <h2>LIGHTNING NETWORK</h2>
+        <p>Statistik jaringan pembayaran Bitcoin.</p>
+      </div>
+      <span class="section-code">[ LN EXPLORER ]</span>
+    </div>
+
+    <div class="panel">
+
+      <div class="lightning-head">
+        <div class="lightning-icon">ϟ</div>
+        <div>
+          <div class="panel-title">LIGHTNING NETWORK MONITOR</div>
+          <div class="small-label" style="margin-top:5px">
+            PUBLIC NETWORK STATISTICS
+          </div>
+        </div>
+      </div>
+
+      <div class="ln-grid">
+        <div class="ln-metric">
+          <span>PUBLIC NODES</span>
+          <strong id="lnNodes">--</strong>
+        </div>
+
+        <div class="ln-metric">
+          <span>CHANNELS</span>
+          <strong id="lnChannels">--</strong>
+        </div>
+
+        <div class="ln-metric">
+          <span>CAPACITY</span>
+          <strong id="lnCapacity">--</strong>
+        </div>
+      </div>
+
+      <div style="margin-top:25px">
+        <div class="panel-title">NODE LOOKUP</div>
+        <p class="small-label" style="line-height:1.8">
+          Masukkan public key Lightning Node untuk mencari informasi.
+        </p>
+
+        <div class="search-row">
+          <input id="nodeInput" placeholder="PUBLIC KEY NODE..." autocomplete="off">
+          <button class="action-btn" id="nodeSearchButton">EXECUTE</button>
+        </div>
+
+        <div class="ln-result" id="nodeResult"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONVERTER -->
+
+  <section class="section" id="converter">
+    <div class="section-heading">
+      <div>
+        <div class="section-number">05 // SYSTEM TOOLKIT</div>
+        <h2>BTC CONVERTER</h2>
+        <p>Konversi satuan Bitcoin dan mata uang.</p>
+      </div>
+      <span class="section-code">[ CALCULATOR ]</span>
+    </div>
+
+    <div class="panel">
+
+      <div class="converter">
+        <div class="field">
+          <label>INPUT VALUE</label>
+          <input type="number" id="fromAmount" value="1" min="0" step="any">
+          <select id="fromUnit">
+            <option value="BTC">BTC</option>
+            <option value="SAT">SATOSHI</option>
+            <option value="USD">USD</option>
+            <option value="IDR">IDR</option>
+          </select>
+        </div>
+
+        <button class="swap" id="swapButton" title="Tukar satuan">⇄</button>
+
+        <div class="field">
+          <label>OUTPUT VALUE</label>
+          <input type="text" id="toAmount" readonly placeholder="RESULT">
+          <select id="toUnit">
+            <option value="IDR">IDR</option>
+            <option value="USD">USD</option>
+            <option value="BTC">BTC</option>
+            <option value="SAT">SATOSHI</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="convert-result">
+        <div class="small-label">CONVERSION RESULT</div>
+        <strong id="convertResult">WAITING FOR MARKET DATA...</strong>
+      </div>
+
+      <p class="note">
+        Hasil merupakan estimasi berdasarkan harga pasar yang diterima.
+        Belum termasuk biaya transaksi atau spread.
+      </p>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-brand">₿ MASFERDBITCOINLAB</div>
+      <div class="footer-note" style="margin-top:7px">
+        ACCESS THE BITCOIN UNIVERSE.
+      </div>
+    </div>
+
+    <div class="footer-note">
+      DATA: COINGECKO / MEMPOOL.SPACE<br>
+      EDUCATIONAL & INFORMATIONAL PURPOSES
+    </div>
+
+    <div class="footer-note">
+      © <span id="year"></span> MASFERDBITCOINLAB
+    </div>
+  </div>
+</footer>
+
+<!-- COMMAND PALETTE -->
+
+<div class="command-overlay" id="commandOverlay">
+  <div class="command-box">
+    <input
+      class="command-input"
+      id="commandInput"
+      placeholder="Ketik nama menu..."
+      autocomplete="off"
+    >
+
+    <div class="command-options" id="commandOptions">
+      <button class="command-option" data-target="market">01 / Bitcoin Market</button>
+      <button class="command-option" data-target="whale">02 / Whale Watch</button>
+      <button class="command-option" data-target="mining">03 / Mining Pools</button>
+      <button class="command-option" data-target="lightning">04 / Lightning Network</button>
+      <button class="command-option" data-target="converter">05 / BTC Converter</button>
+    </div>
+
+    <div class="command-hint">ESC UNTUK MENUTUP · CTRL + K UNTUK MEMBUKA</div>
+  </div>
+</div>
+
+<!-- SECRET ROOM -->
+
+<div class="secret-overlay" id="secretOverlay">
+  <div class="secret-card">
+    <div class="secret-symbol">₿</div>
+    <div class="hero-kicker">CLASSIFIED MESSAGE FOUND</div>
+    <h2>THE SATOSHI SECRET ROOM</h2>
+
+    <p>
+      “If you don't believe me or don't get it, I don't have time to try
+      to convince you, sorry.”
+    </p>
+
+    <p>
+      Bitcoin bukan hanya aset digital.<br>
+      Ia adalah eksperimen tentang uang, kebebasan,
+      desentralisasi, dan kepercayaan.
+    </p>
+
+    <div class="small-label" style="color:var(--green)">
+      GENESIS BLOCK // 03 JANUARI 2009
+    </div>
+
+    <button class="secret-close" id="secretClose">
+      RETURN TO SYSTEM
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================
+   CONFIGURATION
+========================================== */
+
+const API = {
+  coingecko: "https://api.coingecko.com/api/v3",
+  mempool: "https://mempool.space/api"
+};
+
+const $ = id => document.getElementById(id);
+
+let btcUSD = 0;
+let btcIDR = 0;
+let chartInstance = null;
+let toastTimer = null;
+let chartRequest = 0;
+
+const reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+/* ==========================================
+   MATRIX ENGINE - PERFORMANCE ADAPTIVE
+========================================== */
+
+const canvas = $("matrix");
+const ctx = canvas.getContext("2d", { alpha: true });
+
+let matrixWidth = 0;
+let matrixHeight = 0;
+let matrixDrops = [];
+let matrixFrame = 0;
+let matrixLastFrame = 0;
+let matrixDpr = 1;
+
+const matrixChars =
+  "01アイウエオカキクケコサシスセソタチツテトナニヌネノBTC";
+
+function setupMatrix() {
+  matrixWidth = window.innerWidth;
+  matrixHeight = window.innerHeight;
+
+  // Limit pixel ratio to reduce GPU work on mobile devices.
+  matrixDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+  canvas.width = Math.round(matrixWidth * matrixDpr);
+  canvas.height = Math.round(matrixHeight * matrixDpr);
+  canvas.style.width = matrixWidth + "px";
+  canvas.style.height = matrixHeight + "px";
+
+  ctx.setTransform(matrixDpr, 0, 0, matrixDpr, 0, 0);
+
+  const mobile = matrixWidth < 600;
+  const fontSize = mobile ? 17 : 16;
+  const columns = Math.ceil(matrixWidth / fontSize);
+
+  matrixDrops = Array.from(
+    { length: columns },
+    () => Math.random() * -70
+  );
+}
+
+function drawMatrix(timestamp) {
+  if (document.hidden || reducedMotion) return;
+
+  const interval = matrixWidth < 600 ? 65 : 38;
+
+  if (timestamp - matrixLastFrame < interval) return;
+
+  matrixLastFrame = timestamp;
+
+  ctx.fillStyle = "rgba(0, 8, 3, 0.085)";
+  ctx.fillRect(0, 0, matrixWidth, matrixHeight);
+
+  const fontSize = matrixWidth < 600 ? 17 : 16;
+
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < matrixDrops.length; i++) {
+    const char = matrixChars[
+      Math.floor(Math.random() * matrixChars.length)
+    ];
+
+    const x = i * fontSize;
+    const y = matrixDrops[i] * fontSize;
+
+    ctx.fillStyle = Math.random() > .975
+      ? "#c8ffd8"
+      : "#00ff66";
+
+    ctx.fillText(char, x, y);
+
+    if (y > matrixHeight && Math.random() > .975) {
+      matrixDrops[i] = Math.random() * -25;
+    }
+
+    matrixDrops[i] += .65;
+  }
+}
+
+function matrixLoop(timestamp) {
+  drawMatrix(timestamp);
+  matrixFrame = requestAnimationFrame(matrixLoop);
+}
+
+window.addEventListener("resize", setupMatrix, { passive: true });
+setupMatrix();
+
+if (!reducedMotion) {
+  matrixFrame = requestAnimationFrame(matrixLoop);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !reducedMotion) {
+    matrixLastFrame = 0;
+  }
+});
+
+/* ==========================================
+   UTILITY FUNCTIONS
+========================================== */
+
+async function fetchJSON(url, timeout = 12000) {
+  const controller = new AbortController();
+
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, timeout);
+
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        "Accept": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    return await response.json();
+
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function compactNumber(value) {
+  if (!Number.isFinite(Number(value))) return "--";
+
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 2
+  }).format(value);
+}
+
+function money(value, currency = "USD") {
+  if (!Number.isFinite(Number(value))) return "--";
+
+  return new Intl.NumberFormat(
+    currency === "IDR" ? "id-ID" : "en-US",
+    {
+      style: "currency",
+      currency,
+      maximumFractionDigits: currency === "IDR" ? 0 : 2
+    }
+  ).format(value);
+}
+
+function number(value, digits = 2) {
+  if (!Number.isFinite(Number(value))) return "--";
+
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: digits
+  }).format(value);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showToast(message) {
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    $("toast").classList.remove("show");
+  }, 2600);
+}
+
+function updateClock() {
+  $("clock").textContent =
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    }).format(new Date()) + " WIB";
+}
+
+/* ==========================================
+   BOOT ANIMATION
+========================================== */
+
+function bootSystem() {
+  const lines = [
+    "INITIALIZING MATRIX ENVIRONMENT...",
+    "LOADING BITCOIN INTELLIGENCE MODULE...",
+    "CONNECTING TO PUBLIC DATA SOURCES...",
+    "CHECKING MARKET INTERFACE...",
+    "SYSTEM READY."
+  ];
+
+  let index = 0;
+
+  function nextLine() {
+    if (index >= lines.length) {
+      setTimeout(() => {
+        $("bootScreen").classList.add("hidden");
+      }, 400);
+      return;
+    }
+
+    $("bootLine").textContent = lines[index];
+
+    $("bootProgress").style.width =
+      ((index + 1) / lines.length * 100) + "%";
+
+    index++;
+
+    setTimeout(nextLine, reducedMotion ? 10 : 280);
+  }
+
+  nextLine();
+}
+
+/* ==========================================
+   MARKET DATA
+========================================== */
+
+async function loadMarket() {
+  try {
+    const data = await fetchJSON(
+      API.coingecko +
+      "/simple/price?ids=bitcoin&vs_currencies=usd,idr&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true"
+    );
+
+    const btc = data.bitcoin;
+
+    btcUSD = btc.usd;
+    btcIDR = btc.idr;
+
+    $("btcPrice").textContent = money(btcUSD);
+    $("btcIDR").textContent = money(btcIDR, "IDR");
+
+    $("marketCap").textContent =
+      "$" + compactNumber(btc.usd_market_cap);
+
+    $("volume").textContent =
+      "$" + compactNumber(btc.usd_24h_vol);
+
+    const change = btc.usd_24h_change;
+
+    $("btcChange").textContent =
+      (change >= 0 ? "▲ +" : "▼ ") +
+      change.toFixed(2) + "% / 24H";
+
+    $("btcChange").classList.toggle("down", change < 0);
+
+    $("marketStatus").textContent = "CONNECTED";
+    $("networkStatus").textContent = "ACTIVE";
+
+    $("systemMessage").textContent =
+      "MARKET DATA RECEIVED // " +
+      new Date().toLocaleTimeString("id-ID");
+
+    calculate();
+
+  } catch (error) {
+    $("btcPrice").textContent = "DATA OFFLINE";
+    $("btcChange").textContent = "MARKET API UNAVAILABLE";
+    $("marketStatus").textContent = "OFFLINE";
+
+    $("systemMessage").textContent =
+      "MARKET CONNECTION FAILED";
+  }
+}
+
+/* ==========================================
+   PRICE CHART
+========================================== */
+
+async function loadChart(days = 1) {
+  const requestId = ++chartRequest;
+
+  document.querySelectorAll(".chart-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      Number(button.dataset.days) === days
+    );
+  });
+
+  try {
+    const data = await fetchJSON(
+      API.coingecko +
+      `/coins/bitcoin/market_chart?vs_currency=usd&days=${days}`
+    );
+
+    if (requestId !== chartRequest) return;
+
+    const points = data.prices || [];
+
+    const labels = points.map(point => {
+      const date = new Date(point[0]);
+
+      return days === 1
+        ? date.toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : date.toLocaleDateString("id-ID", {
+            day: "2-digit",
+            month: "short"
+          });
+    });
+
+    const values = points.map(point => point[1]);
+
+    const context = $("priceChart").getContext("2d");
+
+    const gradient = context.createLinearGradient(0, 0, 0, 280);
+    gradient.addColorStop(0, "rgba(0,255,102,.22)");
+    gradient.addColorStop(1, "rgba(0,255,102,0)");
+
+    if (chartInstance) chartInstance.destroy();
+
+    chartInstance = new Chart(context, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          data: values,
+          borderColor: "#00ff66",
+          backgroundColor: gradient,
+          borderWidth: 2,
+          fill: true,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: "#c8ffd8",
+          tension: .3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: "index"
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#031009",
+            borderColor: "rgba(0,255,102,.4)",
+            borderWidth: 1,
+            titleColor: "#71917b",
+            bodyColor: "#00ff66",
+            displayColors: false,
+            callbacks: {
+              label: item => money(item.parsed.y)
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: "#71917b",
+              maxTicksLimit: 6,
+              font: { size: 9 }
+            },
+            border: { display: false }
+          },
+          y: {
+            position: "right",
+            grid: {
+              color: "rgba(0,255,102,.075)"
+            },
+            ticks: {
+              color: "#71917b",
+              maxTicksLimit: 5,
+              font: { size: 9 },
+              callback: value => "$" + compactNumber(value)
+            },
+            border: { display: false }
+          }
+        }
+      }
+    });
+
+  } catch (error) {
+    if (requestId === chartRequest) {
+      showToast("Gagal memuat grafik harga.");
+    }
+  }
+}
+
+document.querySelectorAll(".chart-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    loadChart(Number(button.dataset.days));
+  });
+});
+
+/* ==========================================
+   WHALE WATCH
+========================================== */
+
+async function loadWhales() {
+  const list = $("whaleList");
+
+  try {
+    const txs = await fetchJSON(
+      API.mempool + "/mempool/recent"
+    );
+
+    const large = [];
+
+    for (const tx of txs) {
+      let total = 0;
+
+      for (const output of tx.vout || []) {
+        total += Number(output.value || 0);
+      }
+
+      const btc = total / 100000000;
+
+      if (btc >= 10) {
+        large.push({
+          txid: tx.txid,
+          btc
+        });
+      }
+    }
+
+    large.sort((a, b) => b.btc - a.btc);
+
+    $("whaleCount").textContent = large.length;
+
+    if (!large.length) {
+      list.innerHTML =
+        '<div class="empty">NO LARGE OUTPUT DETECTED</div>';
+      return;
+    }
+
+    list.innerHTML = large.slice(0, 5).map(tx => `
+      <div class="data-row">
+        <div>
+          <strong style="color:var(--green3)">
+            ${number(tx.btc, 2)} BTC
+          </strong>
+          <div class="data-muted">LARGE OUTPUT DETECTED</div>
+        </div>
+
+        <a class="tx-link"
+           href="https://mempool.space/tx/${encodeURIComponent(tx.txid)}"
+           target="_blank"
+           rel="noopener noreferrer">
+          VIEW TX ↗
+        </a>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    $("whaleCount").textContent = "--";
+
+    list.innerHTML =
+      '<div class="empty">SCANNER TEMPORARILY OFFLINE</div>';
+  }
+}
+
+/* ==========================================
+   MINING POOLS
+========================================== */
+
+async function loadMining() {
+  const list = $("poolList");
+
+  try {
+    const data = await fetchJSON(
+      API.mempool + "/v1/mining/pools/1w"
+    );
+
+    const pools = data.pools || [];
+
+    const total = pools.reduce(
+      (sum, pool) => sum + Number(pool.blockCount || 0),
+      0
+    );
+
+    if (!pools.length || !total) {
+      throw new Error("No mining data");
+    }
+
+    list.innerHTML = pools.slice(0, 7).map(pool => {
+      const percent =
+        Number(pool.blockCount || 0) / total * 100;
+
+      return `
+        <div>
+          <div class="pool-head">
+            <span>${escapeHTML(pool.name || "Unknown pool")}</span>
+            <span>${percent.toFixed(1)}%</span>
+          </div>
+
+          <div class="bar">
+            <div class="bar-fill" style="width:${percent}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    list.innerHTML =
+      '<div class="empty">MINING DATA UNAVAILABLE</div>';
+  }
+}
+
+/* ==========================================
+   LIGHTNING NETWORK
+========================================== */
+
+async function loadLightning() {
+  try {
+    const data = await fetchJSON(
+      API.mempool + "/v1/lightning/statistics/latest"
+    );
+
+    const latest = data.latest || data;
+
+    $("lnNodes").textContent =
+      compactNumber(latest.node_count);
+
+    $("lnChannels").textContent =
+      compactNumber(latest.channel_count);
+
+    $("lnCapacity").textContent =
+      compactNumber(
+        Number(latest.total_capacity || 0) / 100000000
+      ) + " BTC";
+
+  } catch (error) {
+    $("lnNodes").textContent = "--";
+    $("lnChannels").textContent = "--";
+    $("lnCapacity").textContent = "--";
+  }
+}
+
+async function searchNode() {
+  const input = $("nodeInput").value.trim();
+  const result = $("nodeResult");
+  const button = $("nodeSearchButton");
+
+  if (!input) {
+    showToast("MASUKKAN PUBLIC KEY NODE");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "WAIT...";
+
+  result.style.display = "block";
+  result.textContent = "SEARCHING NODE DATABASE...";
+
+  try {
+    const data = await fetchJSON(
+      API.mempool +
+      "/v1/lightning/nodes/" +
+      encodeURIComponent(input)
+    );
+
+    result.innerHTML = `
+      <strong style="color:var(--green)">
+        ${escapeHTML(data.alias || "UNKNOWN NODE")}
+      </strong><br>
+      PUBLIC KEY: ${escapeHTML(data.public_key || input)}<br>
+      CAPACITY: ${number(
+        Number(data.capacity || 0) / 100000000,
+        4
+      )} BTC<br>
+      CHANNELS: ${escapeHTML(
+        String(data.channel_count ?? "--")
+      )}
+    `;
+
+  } catch (error) {
+    result.textContent =
+      "NODE NOT FOUND OR API UNAVAILABLE. CHECK THE PUBLIC KEY.";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "EXECUTE";
+  }
+}
+
+$("nodeSearchButton").addEventListener("click", searchNode);
+
+$("nodeInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") searchNode();
+});
+
+/* ==========================================
+   BTC CONVERTER
+========================================== */
+
+function toBTC(amount, unit) {
+  switch (unit) {
+    case "BTC": return amount;
+    case "SAT": return amount / 100000000;
+    case "USD": return btcUSD ? amount / btcUSD : NaN;
+    case "IDR": return btcIDR ? amount / btcIDR : NaN;
+    default: return NaN;
+  }
+}
+
+function fromBTC(amount, unit) {
+  switch (unit) {
+    case "BTC": return amount;
+    case "SAT": return amount * 100000000;
+    case "USD": return amount * btcUSD;
+    case "IDR": return amount * btcIDR;
+    default: return NaN;
+  }
+}
+
+function formatConverted(value, unit) {
+  if (!Number.isFinite(value)) return "WAITING FOR DATA";
+
+  if (unit === "BTC") return number(value, 8) + " BTC";
+  if (unit === "SAT") return number(value, 0) + " SATS";
+  if (unit === "USD") return money(value, "USD");
+  if (unit === "IDR") return money(value, "IDR");
+
+  return number(value);
+}
+
+function calculate() {
+  const amount = Number($("fromAmount").value);
+  const from = $("fromUnit").value;
+  const to = $("toUnit").value;
+
+  if (!Number.isFinite(amount)) {
+    $("toAmount").value = "";
+    $("convertResult").textContent = "--";
+    return;
+  }
+
+  const btc = toBTC(amount, from);
+  const converted = fromBTC(btc, to);
+  const output = formatConverted(converted, to);
+
+  $("toAmount").value = output;
+  $("convertResult").textContent = output;
+}
+
+$("fromAmount").addEventListener("input", calculate);
+$("fromUnit").addEventListener("change", calculate);
+$("toUnit").addEventListener("change", calculate);
+
+$("swapButton").addEventListener("click", () => {
+  const from = $("fromUnit");
+  const to = $("toUnit");
+
+  const old = from.value;
+  from.value = to.value;
+  to.value = old;
+
+  calculate();
+});
+
+/* ==========================================
+   MOBILE MENU
+========================================== */
+
+const menuButton = $("menuButton");
+const mobileMenu = $("mobileMenu");
+
+menuButton.addEventListener("click", () => {
+  const isOpen = mobileMenu.classList.toggle("open");
+
+  menuButton.setAttribute("aria-expanded", String(isOpen));
+  menuButton.textContent = isOpen ? "✕" : "☰";
+});
+
+mobileMenu.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    mobileMenu.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.textContent = "☰";
+  });
+});
+
+/* ==========================================
+   FULLSCREEN
+========================================== */
+
+$("fullscreenButton").addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    showToast("Fullscreen tidak didukung browser ini.");
+  }
+});
+
+/* ==========================================
+   COMMAND PALETTE
+========================================== */
+
+const commandOverlay = $("commandOverlay");
+const commandInput = $("commandInput");
+
+function openCommand() {
+  commandOverlay.classList.add("open");
+  commandInput.value = "";
+  filterCommands("");
+  setTimeout(() => commandInput.focus(), 50);
+}
+
+function closeCommand() {
+  commandOverlay.classList.remove("open");
+}
+
+function filterCommands(query) {
+  const buttons = document.querySelectorAll(".command-option");
+
+  buttons.forEach(button => {
+    const match = button.textContent
+      .toLowerCase()
+      .includes(query.toLowerCase());
+
+    button.style.display = match ? "block" : "none";
+  });
+}
+
+$("commandButton").addEventListener("click", openCommand);
+
+commandInput.addEventListener("input", event => {
+  filterCommands(event.target.value);
+});
+
+document.querySelectorAll(".command-option").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = button.dataset.target;
+
+    closeCommand();
+
+    document.getElementById(target).scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth"
+    });
+  });
+});
+
+commandOverlay.addEventListener("click", event => {
+  if (event.target === commandOverlay) closeCommand();
+});
+
+document.addEventListener("keydown", event => {
+  const isShortcut = (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === "k";
+
+  if (isShortcut) {
+    event.preventDefault();
+    openCommand();
+  }
+
+  if (event.key === "Escape") {
+    closeCommand();
+    $("secretOverlay").classList.remove("show");
+  }
+});
+
+/* ==========================================
+   SECRET EASTER EGG
+========================================== */
+
+let logoClicks = 0;
+let logoTimer;
+
+$("logo").addEventListener("click", () => {
+  logoClicks++;
+
+  clearTimeout(logoTimer);
+
+  if (logoClicks >= 5) {
+    openSecret();
+    logoClicks = 0;
+  } else {
+    logoTimer = setTimeout(() => {
+      logoClicks = 0;
+    }, 1800);
+  }
+});
+
+const konami = [
+  "ArrowUp", "ArrowUp",
+  "ArrowDown", "ArrowDown",
+  "ArrowLeft", "ArrowRight",
+  "ArrowLeft", "ArrowRight",
+  "b", "a"
+];
+
+let keySequence = [];
+
+document.addEventListener("keydown", event => {
+  keySequence.push(event.key);
+  keySequence = keySequence.slice(-konami.length);
+
+  const matched = konami.every((key, index) =>
+    key.toLowerCase() ===
+    String(keySequence[index]).toLowerCase()
+  );
+
+  if (matched) {
+    openSecret();
+    keySequence = [];
+  }
+});
+
+function openSecret() {
+  $("secretOverlay").classList.add("show");
+}
+
+$("secretClose").addEventListener("click", () => {
+  $("secretOverlay").classList.remove("show");
+});
+
+$("secretOverlay").addEventListener("click", event => {
+  if (event.target === $("secretOverlay")) {
+    $("secretOverlay").classList.remove("show");
+  }
+});
+
+/* ==========================================
+   ACTIVE SECTION NAVIGATION
+========================================== */
+
+const sections = [
+  "market",
+  "whale",
+  "mining",
+  "lightning",
+  "converter"
+];
+
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+
+      document.querySelectorAll(".nav-links a").forEach(link => {
+        link.classList.toggle(
+          "active",
+          link.getAttribute("href") === "#" + entry.target.id
+        );
+      });
+    });
+  }, {
+    rootMargin: "-25% 0px -60% 0px"
+  });
+
+  sections.forEach(id => observer.observe($(id)));
+}
+
+/* ==========================================
+   INITIALIZE SYSTEM
+========================================== */
+
+async function initialize() {
+  $("year").textContent = new Date().getFullYear();
+
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  bootSystem();
+
+  await Promise.allSettled([
+    loadMarket(),
+    loadChart(1),
+    loadWhales(),
+    loadMining(),
+    loadLightning()
+  ]);
+
+  // Periodic refresh.
+  setInterval(loadMarket, 60000);
+  setInterval(loadWhales, 90000);
+  setInterval(loadMining, 300000);
+  setInterval(loadLightning, 300000);
+}
+
+initialize();
+</script>
+
+</body>
+</html>
